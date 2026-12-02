@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useState } from "react";
+import dynamic from "next/dynamic";
 import type { ThreatEvent } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { formatRelativeTime } from "@/lib/utils";
 import { ExternalLink, MapPin, ChevronDown, ChevronUp } from "lucide-react";
-import { Streamdown } from "streamdown";
+
+// Streamdown is only needed once a popup is expanded, so keep it out of the initial bundle.
+const loadStreamdown = () => import("streamdown").then((mod) => mod.Streamdown);
+const Streamdown = dynamic(loadStreamdown);
 
 interface EventPopupProps {
   event: ThreatEvent;
@@ -61,7 +65,9 @@ export function EventPopup({ event }: EventPopupProps) {
         <div className="flex items-center gap-2">
           {event.rawContent && (
             <button
-              onClick={() => setIsExpanded(!isExpanded)}
+              onMouseEnter={loadStreamdown}
+              onFocus={loadStreamdown}
+              onClick={() => startTransition(() => setIsExpanded(!isExpanded))}
               className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
             >
               {isExpanded ? (
